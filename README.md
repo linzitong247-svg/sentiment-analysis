@@ -209,5 +209,5 @@ MIT License
 
 ## 联系方式
 
-- GitHub: [@your-username](https://github.com/your-username)
-- Email: your-email@example.com
+- GitHub: [@linzitong247-svg](https://github.com/linzitong247-svg)
+- Email: linzitong247@gmail.com

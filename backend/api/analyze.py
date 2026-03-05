@@ -136,11 +136,16 @@ async def get_comments_by_keyword(analysis_id: str, keyword: str):
     - **keyword**: 要查询的关键词
     - 返回包含该关键词的所有评论
     """
+    print(f"[Keyword Query] analysis_id={analysis_id}, keyword={keyword}")
+    print(f"[Keyword Query] Available keys in storage: {list(analysis_storage.keys())}")
+
     if analysis_id not in analysis_storage:
+        print(f"[Keyword Query] analysis_id not found in storage")
         raise HTTPException(status_code=404, detail="分析任务不存在")
 
     analysis = analysis_storage[analysis_id]
     results = analysis.get("results", [])
+    print(f"[Keyword Query] Found {len(results)} results in analysis")
 
     # 筛选包含该关键词的评论
     matched_comments = []

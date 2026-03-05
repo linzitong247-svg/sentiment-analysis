@@ -7,6 +7,12 @@ study/
 v2plan.md
 v2technicalplan.md
 
+# V3 开发文档
+frontend/v3devlog.md
+frontend/preview-*.html
+frontend/v3-preview.html
+frontend/screenshot_preview.py
+
 # 测试文件
 test_comments.csv
 bug_practice.py

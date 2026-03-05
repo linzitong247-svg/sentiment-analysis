@@ -1,7 +1,15 @@
 <template>
-  <div v-if="visible" class="modal-overlay" @click.self="$emit('close')">
+  <div class="modal-overlay" @click.self="$emit('close')">
     <div class="modal-content" @click.stop>
-      <h3>上传评论文件</h3>
+      <div class="modal-header">
+        <h3>
+          <Upload :size="20" class="header-icon" />
+          上传评论文件
+        </h3>
+        <button class="close-btn" @click="$emit('close')">
+          <X :size="20" />
+        </button>
+      </div>
 
       <div
         class="upload-area"
@@ -12,45 +20,66 @@
         @click="triggerFileSelect"
       >
         <div v-if="!selectedFile" class="upload-hint">
-          <p>拖拽文件到此处，或点击选择文件</p>
-          <p class="supported-formats">支持格式: Excel (.xlsx) / CSV / TXT</p>
+          <FileUp :size="32" class="upload-icon" />
+          <p class="main-text">拖拽文件到此处，或点击选择文件</p>
+          <p class="supported-formats">支持格式: Excel (.xlsx) / CSV / TXT · 最大 10MB</p>
         </div>
         <div v-else class="selected-file-info">
+          <FileText :size="24" class="file-icon" />
           <p class="filename">{{ selectedFile.name }}</p>
           <p class="filesize">{{ formatFileSize(selectedFile.size) }}</p>
         </div>
       </div>
 
       <div v-if="fileInfo" class="file-preview">
-        <div class="preview-header">文件信息</div>
+        <div class="preview-header">
+          <FileCheck :size="16" />
+          文件信息
+        </div>
         <div class="preview-content">
-          <p>文件名: {{ fileInfo.filename }}</p>
-          <p>评论数: {{ fileInfo.comment_count }}</p>
-          <p>识别列: {{ fileInfo.column_name }}</p>
-          <p>前5条预览:</p>
-          <ul class="preview-list">
-            <li v-for="(comment, index) in fileInfo.preview" :key="index">
-              {{ comment }}
-            </li>
-          </ul>
+          <div class="info-row">
+            <span class="label">文件名</span>
+            <span class="value">{{ fileInfo.filename }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">评论数</span>
+            <span class="value highlight">{{ fileInfo.comment_count }} 条</span>
+          </div>
+          <div class="info-row">
+            <span class="label">识别列</span>
+            <span class="value">{{ fileInfo.column_name }}</span>
+          </div>
+          <div class="preview-list">
+            <div class="preview-label">前5条预览:</div>
+            <ul>
+              <li v-for="(comment, index) in fileInfo.preview" :key="index">
+                {{ comment }}
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
 
       <div v-if="isUploading" class="loading">
-        <p>正在上传并解析文件...</p>
+        <span class="spinner"></span>
+        正在上传并解析文件...
       </div>
 
       <div v-if="errorMessage" class="error-message">
-        <p>{{ errorMessage }}</p>
+        <AlertCircle :size="16" />
+        {{ errorMessage }}
       </div>
 
       <div class="modal-actions">
-        <button class="btn-cancel" @click="$emit('close')">取消</button>
+        <button class="btn btn-secondary" @click="$emit('close')">
+          取消
+        </button>
         <button
-          class="btn-confirm"
+          class="btn btn-primary"
           :disabled="!fileInfo || isUploading"
           @click="handleConfirm"
         >
+          <Play :size="16" />
           开始分析
         </button>
       </div>
@@ -60,14 +89,8 @@
 
 <script setup>
 import { ref } from 'vue'
+import { Upload, X, FileUp, FileText, FileCheck, AlertCircle, Play } from 'lucide-vue-next'
 import { uploadFile } from '../api/client'
-
-defineProps({
-  visible: {
-    type: Boolean,
-    default: false
-  }
-})
 
 const emit = defineEmits(['close', 'confirm'])
 
@@ -142,154 +165,302 @@ function handleConfirm() {
 <style scoped>
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background: var(--color-overlay);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  z-index: var(--z-modal);
+  padding: 20px;
+  backdrop-filter: blur(4px);
 }
 
 .modal-content {
-  background: white;
-  border-radius: 12px;
-  padding: 24px;
-  width: 90%;
-  max-width: 500px;
-  max-height: 80vh;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
   overflow-y: auto;
+  padding: 0;
 }
 
-.modal-content h3 {
-  margin: 0 0 20px 0;
-  color: #333;
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.header-icon {
+  color: var(--color-primary);
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.close-btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-strong);
 }
 
 .upload-area {
-  border: 2px dashed #ccc;
-  border-radius: 8px;
-  padding: 40px 20px;
+  margin: 20px 24px;
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 40px 24px;
   text-align: center;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: all var(--transition-base);
 }
 
 .upload-area:hover {
-  border-color: #4a90d2;
-  background: #f8f9ff;
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
 }
 
 .upload-area.drag-over {
-  border-color: #4a90d2;
-  background: #e8f4ff;
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
 }
 
-.upload-hint p {
-  margin: 10px 0;
-  color: #666;
+.upload-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.upload-icon {
+  color: var(--color-text-tertiary);
+}
+
+.upload-area:hover .upload-icon {
+  color: var(--color-primary);
+}
+
+.main-text {
+  font-size: 14px;
+  color: var(--color-text-primary);
+  margin: 0;
 }
 
 .supported-formats {
   font-size: 12px;
-  color: #999;
+  color: var(--color-text-tertiary);
+  margin: 0;
 }
 
-.selected-file-info{
-  color: #333;
+.selected-file-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
-.selected-file-info .filename{
-  font-weight: bold;
+.file-icon {
+  color: var(--color-primary);
 }
 
-.selected-file-info .filesize{
-  color: #666;
-  font-size: 14px;
+.selected-file-info .filename {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
 }
 
-.file-preview{
-  margin-top: 20px;
-  background: #f5f5f5;
-  border-radius: 8px;
+.selected-file-info .filesize {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.file-preview {
+  margin: 0 24px 20px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--color-surface-elevated);
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--color-text-primary);
+}
+
+.preview-header svg {
+  color: var(--color-positive);
+}
+
+.preview-content {
   padding: 16px;
 }
 
-.preview-header{
-  font-weight: bold;
-  margin-bottom: 12px;
-  color: #333;
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
-.preview-content p{
-  margin: 8px 0;
-  color: #666;
+.info-row:last-of-type {
+  border-bottom: none;
 }
 
-.preview-list{
-  margin: 8px 0 0 0;
-  padding-left: 20px;
+.info-row .label {
+  color: var(--color-text-secondary);
+  font-size: 13px;
 }
 
-.preview-list li{
-  margin: 4px 0;
-  color: #333;
-  font-size: 14px;
+.info-row .value {
+  color: var(--color-text-primary);
+  font-size: 13px;
+}
+
+.info-row .value.highlight {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.preview-list {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.preview-label {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-bottom: 8px;
+}
+
+.preview-list ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.preview-list li {
+  margin: 6px 0;
+  color: var(--color-text-primary);
+  font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.loading{
-  text-align: center;
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   padding: 20px;
-  color: #4a90d2;
+  margin: 0 24px;
+  color: var(--color-primary);
+  font-size: 14px;
 }
 
-.error-message{
-  background: #ffebee;
-  color: #c62828;
-  padding: 12px;
-  border-radius: 4px;
-  margin-top: 12px;
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-primary-subtle);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
 }
 
-.modal-actions{
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-negative-subtle);
+  color: var(--color-negative-text);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  margin: 0 24px 20px;
+  font-size: 13px;
+}
+
+.modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  margin-top: 24px;
+  padding: 20px 24px;
+  border-top: 1px solid var(--color-border);
 }
 
-.btn-cancel{
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 10px 20px;
-  border: 1px solid #ddd;
-  background: white;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.btn-cancel:hover{
-  background: #f5f5f5;
-}
-
-.btn-confirm{
-  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
   border: none;
-  background: #4a90d2;
-  color: white;
-  border-radius: 4px;
   cursor: pointer;
+  transition: all var(--transition-fast);
 }
 
-.btn-confirm:hover:not(:disabled){
-  background: #357abd;
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
 }
 
-.btn-confirm:disabled{
-  background: #ccc;
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  box-shadow: var(--shadow-glow-primary);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--color-surface-elevated);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-strong);
 }
 </style>

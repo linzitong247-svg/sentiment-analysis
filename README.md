@@ -2,7 +2,13 @@
 
 基于 FastAPI + Vue + DeepSeek AI 的实时情感分析应用
 
-## 项目简介
+## 📸 项目演示
+
+![数据分析](./demo-analysis.gif)
+
+![数据提取](./demo-upload.gif)
+
+## 🎯 项目简介
 
 这是一个电商评论情感分析系统，用户输入评论内容后，系统通过 DeepSeek AI 分析评论的情感倾向（非常满意/一般/不满意），并提取关键信息，同时提供统计图表展示。
 
@@ -23,6 +29,13 @@
 - ✅ **并发控制**：最大 10 个并发任务，60秒超时保护
 - ✅ **临时文件管理**：10分钟自动清理过期文件
 
+### V3 视觉重构
+- 🎨 **深色 Dashboard**：专业级深色模式界面
+- 📊 **ECharts 图表**：情感分布环形图 + 关键词频率柱状图
+- 🎯 **Lucide 图标**：现代简洁的图标系统
+- 🎬 **动画效果**：卡片入场动画 + 过渡效果
+- 📱 **响应式布局**：侧边栏 + 主内容区，完美适配移动端
+
 ## 技术栈
 
 ### 后端
@@ -38,6 +51,8 @@
 - **Vue 3**：渐进式前端框架
 - **Vite**：下一代前端构建工具
 - **axios**：HTTP 客户端
+- **ECharts**：数据可视化图表库 (V3)
+- **Lucide Vue Next**：图标库 (V3)
 
 ### AI
 - **DeepSeek API**：情感分析和关键词提取
@@ -72,18 +87,22 @@ sentiment-analysis/
 ├── frontend/                   # 前端代码
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── CommentInput.vue    # 评论输入组件
-│   │   │   ├── ResultCard.vue      # 结果展示组件
-│   │   │   ├── StatsChart.vue      # 统计图表组件
-│   │   │   ├── FileUploadModal.vue # 文件上传弹窗 (V2)
-│   │   │   ├── TaskProgress.vue    # 任务进度组件 (V2)
-│   │   │   └── ExportButton.vue    # 导出按钮组件 (V2)
+│   │   │   ├── AppSidebar.vue        # 侧边栏组件 (V3)
+│   │   │   ├── MobileHeader.vue      # 移动端头部 (V3)
+│   │   │   ├── ResultCard.vue        # 结果展示组件
+│   │   │   ├── FileUploadModal.vue   # 文件上传弹窗 (V2)
+│   │   │   ├── TaskProgress.vue      # 任务进度组件 (V2)
+│   │   │   ├── charts/
+│   │   │   │   ├── SentimentPieChart.vue   # 情感饼图 (V3)
+│   │   │   │   └── KeywordBarChart.vue     # 关键词柱图 (V3)
 │   │   ├── composables/
-│   │   │   └── useWebSocket.js     # WebSocket 封装 (V2)
+│   │   │   ├── useWebSocket.js       # WebSocket 封装 (V2)
+│   │   │   └── useECharts.js         # ECharts 封装 (V3)
 │   │   ├── api/
-│   │   │   └── client.js           # API 封装
+│   │   │   └── client.js             # API 封装
 │   │   ├── App.vue
-│   │   └── main.js
+│   │   ├── main.js
+│   │   └── style.css                # 设计令牌系统 (V3)
 │   ├── package.json
 │   └── vite.config.js
 │
@@ -341,9 +360,21 @@ docker-compose up -d
 
 ## 更新日志
 
+### V3.0 (2026-03-05)
+
+**🎨 前端视觉重构**
+- 深色模式 Dashboard 风格（仅深色，无切换）
+- ECharts 数据可视化（情感分布饼图 + 关键词柱状图）
+- Lucide Icons 替代 emoji
+- 侧边栏 + 主内容区布局
+- CSS 变量设计令牌系统
+- Google Fonts (DM Sans + Noto Sans SC + JetBrains Mono)
+- 空状态占位设计
+- 响应式移动端适配
+
 ### V2.0 (2026-03-05)
 
-**后端新增**
+**📦 后端新增**
 - 文件批量导入（支持 Excel/CSV/TXT 格式）
 - 异步任务处理（非阻塞分析）
 - WebSocket 实时进度推送

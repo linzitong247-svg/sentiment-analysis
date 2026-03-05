@@ -6,6 +6,9 @@ FastAPI 主入口
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from api.analyze import router as analyze_router
+from api.upload import router as upload_router
+from api.export import router as export_router
+from api.websocket import router as websocket_router
 
 # 创建 FastAPI 应用
 app = FastAPI(
@@ -32,6 +35,9 @@ app.add_middleware(
 
 # 注册路由
 app.include_router(analyze_router)
+app.include_router(upload_router)
+app.include_router(export_router)
+app.include_router(websocket_router)
 
 
 # =============================================================================

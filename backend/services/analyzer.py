@@ -145,21 +145,19 @@ class CommentAnalyzer:
             分析结果列表
         """
         results = []
-        num = len(comments)
+        comments_list = list(comments)  # 创建副本，避免修改原始列表
+        num = len(comments_list)
 
-        for i in range(len(comments) - 1, -1, -1):
-            print(f"正在处理第 {i + 1}/{num} 条评论...")
+        for i in range(len(comments_list) - 1, -1, -1):
+            print(f"正在处理第 {num - i}/{num} 条评论...")
 
             try:
-                result = self.client.analyze_comment(comments[i])
+                result = self.client.analyze_comment(comments_list[i])
                 results.append({
-                    "comment": comments[i],
+                    "comment": comments_list[i],
                     "sentiment": result.get("sentiment", "一般"),
                     "keywords": result.get("keywords", [])
                 })
-
-                # 移除已成功处理的评论，以便重试失败的评论
-                comments.pop(i)
 
             except Exception as e:
                 print(f"处理评论失败：{e}")

@@ -1,10 +1,25 @@
 # 学习文档
 frontend_study/
 day2_exercises/
+study/
+
+# V2 开发文档
+v2plan.md
+v2technicalplan.md
+
+# 测试文件
+test_comments.csv
+bug_practice.py
+
+# Claude Code
+.claude/
+
+# 临时文件
+backend/temp/
 
 # Python
+*.pyc
 __pycache__/
-*.py[cod]
 *$py.class
 *.so
 .Python
@@ -17,7 +32,6 @@ build/
 
 # 数据库
 *.db
-*.sqlite
 *.sqlite3
 
 # 环境变量
